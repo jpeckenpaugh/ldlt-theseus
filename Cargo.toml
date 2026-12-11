@@ -1,0 +1,28 @@
+[package]
+name = "ldlt-theseus"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.70"
+license = "MIT OR Apache-2.0"
+description = "Deterministic no_std state machine for Claude Shannon's maze-solving mouse, Theseus"
+repository = "https://github.com/jpeckenpaugh/ldlt-theseus"
+documentation = "https://docs.rs/ldlt-theseus"
+readme = "README.md"
+keywords = ["theseus", "maze", "no_std", "deterministic", "state-machine"]
+categories = ["no-std", "games", "science"]
+include = [
+    "src/**/*.rs",
+    "tests/**/*.rs",
+    "tests/fixtures/*.maze",
+    "docs/**/*.md",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "CHANGELOG.md",
+]
+
+[lib]
+name = "ldlt_theseus"
+path = "src/lib.rs"
+
+[dependencies]
