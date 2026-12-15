@@ -30,6 +30,9 @@ jobs:
       - name: Tests
         run: cargo test
 
+      - name: Example
+        run: cargo run --example maze_replay
+
       - name: Wasm build
         run: cargo build --target wasm32-unknown-unknown
 
@@ -38,3 +41,33 @@ jobs:
 
       - name: Package verification
         run: cargo package
+
+  msrv:
+    name: MSRV (1.70.0)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.70.0
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Tests
+        run: cargo test
+
+  container:
+    name: Container
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build
+        run: docker build -t ldlt-theseus-dev .
+
+      - name: Tests in container
+        run: docker run --rm ldlt-theseus-dev
+
+      - name: Example in container
+        run: docker run --rm ldlt-theseus-dev cargo run --offline --example maze_replay

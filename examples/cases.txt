@@ -1,0 +1,9 @@
+# Replay cases read by examples/maze_replay.rs.
+#
+# Columns: name maze start_row start_col goal_row goal_col budget
+# Maze paths are relative to the package root. Budgets are autopilot step
+# budgets. Keep the unreachable budget small: the built-in strategy never
+# gives up on its own, so an unreachable goal only terminates at the budget.
+getty_open         tests/fixtures/getty.maze        0 0 4 4 100000
+video1_open        tests/fixtures/video1.maze       0 0 4 4 100000
+getty_unreachable  tests/fixtures/getty_sealed.maze 0 0 4 4 10000

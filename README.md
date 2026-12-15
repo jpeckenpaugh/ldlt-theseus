@@ -35,6 +35,55 @@ assert!(steps.is_some());
 assert_eq!(mouse.status(), Status::Solved);
 ```
 
+## Example
+
+`examples/maze_replay.rs` is a host-side (`std`) replay harness. It reads the
+checked-in case manifest [`examples/cases.txt`](examples/cases.txt) (maze, start,
+goal and step budget), runs the built-in strategy twice on fresh machines, and
+replays every recorded move through `apply(Action::Move(dir))` on another fresh
+machine:
+
+```sh
+cargo run --example maze_replay
+```
+
+The manifest covers `getty.maze` and `video1.maze` (open cases), plus
+`getty_sealed.maze`, where the goal is walled off. The harness also replays a
+hand-written blocked sequence (`S E E N` on `getty.maze`: one move, two bumps
+against the wall beside `(1,0)`, one move back) and the shortest open paths
+(`SSSESEEE` on `getty.maze`, `SESWSSEEEE` on `video1.maze`).
+
+### Outcome semantics
+
+Outcomes are decided in the example, not in the library:
+
+| Outcome | Meaning |
+|---|---|
+| `Solved` | `run_autopilot_summary` returned `Some(summary)` within the budget. |
+| `Unreachable` | The budget ran out (`None`, `Status::Running`) and a host-side breadth-first search finds no path from start to goal. |
+| `BudgetExhausted` | The budget ran out on a maze where the goal is reachable. |
+
+The core has no "unreachable" status: the built-in strategy never gives up on
+its own, so an unreachable goal only terminates when the budget runs out. Keep
+such budgets small. The harness skips `timed_out` events (they never reach
+`apply`) and only replays explore-mode runs, because `apply` does not reproduce
+the goal-mode timeout. Reachability, case parsing and filesystem access stay in
+the example; the library core remains `no_std`, allocation-free and free of
+filesystem access.
+
+## Container
+
+A pinned Rust development image (`rust:1.99.1-slim-bookworm`) runs the tests and
+the replay example offline:
+
+```sh
+docker build -t ldlt-theseus-dev .
+docker run --rm ldlt-theseus-dev
+# or: make container
+```
+
+A `.devcontainer/devcontainer.json` delegates to the same `Dockerfile`.
+
 ## Surface
 
 - Historical `autopilot_step`, `run_autopilot`, and `run_autopilot_summary`.
@@ -51,13 +100,15 @@ The crate is dependency-free at runtime, `#![no_std]`, allocation-free, and
 
 ```sh
 cargo test
+cargo run --example maze_replay
 cargo fmt --check
 cargo clippy --all-targets -- -D warnings
 cargo build --target wasm32-unknown-unknown
 ```
 
 The suite covers the historical strategy, action surface, bump/memory behavior,
-goal-mode timeout, ASCII parsing, random policy determinism, and sampled mazes.
+goal-mode timeout, ASCII parsing, random policy determinism, sampled mazes, and
+the replay example cases.
 
 ## Lineage
 

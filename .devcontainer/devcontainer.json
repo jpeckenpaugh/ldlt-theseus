@@ -1,0 +1,6 @@
+{
+  "name": "ldlt-theseus",
+  "build": {
+    "dockerfile": "../Dockerfile"
+  }
+}
